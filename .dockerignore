@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!migrations/
+!src/
+!scripts/init_env.py
+!models/final_model.joblib
+**/__pycache__/
+**/*.pyc
