@@ -24,6 +24,77 @@
 
 ---
 
+## Запуск и проверка сервиса
+
+### 1. Запустить сервис
+
+Понадобятся Docker с Compose v2 и [uv](https://docs.astral.sh/uv/). Модель лежит в [models/final_model.joblib](models/final_model.joblib).
+
+Из корня проекта выполните команды ниже. При первом запуске введите пароль администратора дважды, чтобы создать `.env`.
+
+```bash
+uv run --locked python scripts/init_env.py
+docker compose up --build -d --wait
+```
+
+### 2. Открыть Swagger UI
+
+Перейдите по адресу [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+### 3. Выполнить запрос curl
+
+В Bash отправьте отзыв на `POST /forward`. Авторизация не требуется.
+
+```bash
+curl -sS -X POST http://127.0.0.1:8000/forward \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Perfect fit","text":"I love this dress!","category":"Dresses"}'
+```
+
+Для Windows PowerShell
+
+```powershell
+$body = '{"title":"Perfect fit","text":"I love this dress!","category":"Dresses"}'
+$body | curl.exe -sS -X POST http://127.0.0.1:8000/forward -H "Content-Type: application/json" --data-binary '@-'
+```
+
+**Ожидаемый ответ** — HTTP `200 OK`.
+
+```json
+{
+  "prediction": 1,
+  "probability": 0.9997683700091383
+}
+```
+
+Сервис возвращает прогноз и вероятность того, что покупатель рекомендует товар
+
+### 4. Запуск тестов
+
+Запустите pytest из корня проекта
+
+```bash
+uv run --locked python -m pytest -q
+```
+
+### 5. Применение миграций
+
+В Docker Compose контейнер API выполняет `alembic upgrade head` перед запуском сервера. Чтобы вручную применить миграции и проверить версию схемы в работающем контейнере, выполните команды из корня проекта.
+
+```bash
+docker compose exec api alembic upgrade head
+docker compose exec api alembic current
+```
+
+Для локальной работы после создания `.env` используйте следующие команды.
+
+```bash
+uv run --locked python -m alembic upgrade head
+uv run --locked python -m alembic current
+```
+
+---
+
 ### **План проекта**
 
 #### **1-й чекпоинт: Старт и планирование**
